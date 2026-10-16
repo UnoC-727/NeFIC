@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from torch.nn.init import trunc_normal_
 
 from compressai.layers import subpel_conv3x3
+from compressai.entropy_models import GaussianConditional as CompressAIGaussianConditional
 
 from .layers import (
     conv3x3,
@@ -23,6 +24,16 @@ from .layers import (
     ckbd_anchor_unsequeeze,
     ckbd_nonanchor_unsequeeze,
 )
+
+
+class GaussianConditional(CompressAIGaussianConditional):
+    def build_indexes(self, scales):
+        if self.scale_table.numel() == 0:
+            return super().build_indexes(scales)
+        scales = self.lower_bound_scale(scales)
+        return torch.searchsorted(
+            self.scale_table[:-1], scales.contiguous(), out_int32=True, right=False
+        )
 
 
 # ============ Hyper Transforms ============

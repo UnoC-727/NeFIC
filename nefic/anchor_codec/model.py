@@ -14,13 +14,13 @@ import torch
 import torch.nn as nn
 
 from compressai.models import CompressionModel
-from compressai.entropy_models import GaussianConditional
 from compressai.ans import BufferedRansEncoder, RansDecoder
 
 from .encoder import AnchorEncoder
 from .decoder import AnchorDecoder
 from .layers import ResidualTokenProjectionBlock
 from .entropy import (
+    GaussianConditional,
     HyperAnalysis,
     HyperSynthesis,
     EntropyParameters,
@@ -175,11 +175,12 @@ class AnchorCodec(CompressionModel):
 
     def _update_resolutions(self, H, W):
         """Update resolution-dependent masks for local context."""
+        device = next(self.parameters()).device
         for i in range(len(self.global_intra_context)):
             if i == 0:
-                self.local_context[i].update_resolution(H, W, next(self.parameters()).device, mask=None)
+                self.local_context[i].update_resolution(H, W, device, mask=None)
             else:
-                self.local_context[i].update_resolution(H, W, next(self.parameters()).device, mask=self.local_context[0].attn_mask)
+                self.local_context[i].update_resolution(H, W, device, mask=self.local_context[0].attn_mask)
 
     def _bypass_refinement(self, mid_feat):
         """

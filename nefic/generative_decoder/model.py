@@ -36,6 +36,8 @@ class GenerativeDecoder(nn.Module):
         # Cache model config
         model_config = transformer.module.config if hasattr(transformer, "module") else transformer.config
         self.config = model_config
+        self._rotary_cache_key = None
+        self._rotary_cache = None
 
     @classmethod
     def from_pretrained(cls, model_path, checkpoint_dir, dtype=torch.bfloat16):
@@ -106,22 +108,32 @@ class GenerativeDecoder(nn.Module):
         vae_scale_factor_spatial = 8  # CogVideoX VAE
 
         # Prepare RoPE (num_frames=2, then doubled for the 4-frame input)
-        image_rotary_emb = (
-            prepare_rotary_positional_embeddings(
-                height=height,
-                width=width,
-                num_frames=2,
-                vae_scale_factor_spatial=vae_scale_factor_spatial,
-                patch_size=model_config.patch_size,
-                patch_size_t=model_config.patch_size_t if model_config.patch_size_t is not None else 1,
-                attention_head_dim=model_config.attention_head_dim,
-                device=device,
-            )
-            if model_config.use_rotary_positional_embeddings
-            else None
+        rotary_key = (
+            height, width, device, model_config.patch_size,
+            model_config.patch_size_t, model_config.attention_head_dim,
+            model_config.use_rotary_positional_embeddings,
         )
-        if image_rotary_emb is not None:
-            image_rotary_emb = [torch.cat([emb, emb], dim=0) for emb in image_rotary_emb]
+        if rotary_key != self._rotary_cache_key:
+            with torch.inference_mode(False), torch.no_grad():
+                image_rotary_emb = (
+                    prepare_rotary_positional_embeddings(
+                        height=height,
+                        width=width,
+                        num_frames=2,
+                        vae_scale_factor_spatial=vae_scale_factor_spatial,
+                        patch_size=model_config.patch_size,
+                        patch_size_t=model_config.patch_size_t if model_config.patch_size_t is not None else 1,
+                        attention_head_dim=model_config.attention_head_dim,
+                        device=device,
+                    )
+                    if model_config.use_rotary_positional_embeddings
+                    else None
+                )
+                if image_rotary_emb is not None:
+                    image_rotary_emb = [torch.cat([emb, emb], dim=0) for emb in image_rotary_emb]
+            self._rotary_cache = image_rotary_emb
+            self._rotary_cache_key = rotary_key
+        image_rotary_emb = self._rotary_cache
 
         # Construct noisy_model_input: cat(anchor_repeat2, bypass_repeat2) → [B, 4, C, H, W]
         bypass_input = bypass_latent.repeat(1, 2, 1, 1, 1)   # [B, 2, C, H, W]

@@ -18,7 +18,7 @@ def ckbd_merge(anchor, nonanchor):
 
 def ckbd_anchor(y):
     """Extract anchor positions from checkerboard pattern."""
-    anchor = torch.zeros_like(y).to(y.device)
+    anchor = torch.zeros_like(y)
     anchor[:, :, 0::2, 1::2] = y[:, :, 0::2, 1::2]
     anchor[:, :, 1::2, 0::2] = y[:, :, 1::2, 0::2]
     return anchor
@@ -26,7 +26,7 @@ def ckbd_anchor(y):
 
 def ckbd_nonanchor(y):
     """Extract non-anchor positions from checkerboard pattern."""
-    nonanchor = torch.zeros_like(y).to(y.device)
+    nonanchor = torch.zeros_like(y)
     nonanchor[:, :, 0::2, 0::2] = y[:, :, 0::2, 0::2]
     nonanchor[:, :, 1::2, 1::2] = y[:, :, 1::2, 1::2]
     return nonanchor
@@ -35,7 +35,7 @@ def ckbd_nonanchor(y):
 def ckbd_anchor_sequeeze(y):
     """Squeeze anchor positions to compact representation."""
     B, C, H, W = y.shape
-    anchor = torch.zeros([B, C, H, W // 2]).to(y.device)
+    anchor = torch.empty([B, C, H, W // 2], device=y.device)
     anchor[:, :, 0::2, :] = y[:, :, 0::2, 1::2]
     anchor[:, :, 1::2, :] = y[:, :, 1::2, 0::2]
     return anchor
@@ -44,7 +44,7 @@ def ckbd_anchor_sequeeze(y):
 def ckbd_nonanchor_sequeeze(y):
     """Squeeze non-anchor positions to compact representation."""
     B, C, H, W = y.shape
-    nonanchor = torch.zeros([B, C, H, W // 2]).to(y.device)
+    nonanchor = torch.empty([B, C, H, W // 2], device=y.device)
     nonanchor[:, :, 0::2, :] = y[:, :, 0::2, 0::2]
     nonanchor[:, :, 1::2, :] = y[:, :, 1::2, 1::2]
     return nonanchor
@@ -53,7 +53,7 @@ def ckbd_nonanchor_sequeeze(y):
 def ckbd_anchor_unsequeeze(anchor):
     """Unsqueeze anchor positions back to full spatial grid."""
     B, C, H, W = anchor.shape
-    y_anchor = torch.zeros([B, C, H, W * 2]).to(anchor.device)
+    y_anchor = torch.zeros([B, C, H, W * 2], device=anchor.device)
     y_anchor[:, :, 0::2, 1::2] = anchor[:, :, 0::2, :]
     y_anchor[:, :, 1::2, 0::2] = anchor[:, :, 1::2, :]
     return y_anchor
@@ -62,7 +62,7 @@ def ckbd_anchor_unsequeeze(anchor):
 def ckbd_nonanchor_unsequeeze(nonanchor):
     """Unsqueeze non-anchor positions back to full spatial grid."""
     B, C, H, W = nonanchor.shape
-    y_nonanchor = torch.zeros([B, C, H, W * 2]).to(nonanchor.device)
+    y_nonanchor = torch.zeros([B, C, H, W * 2], device=nonanchor.device)
     y_nonanchor[:, :, 0::2, 0::2] = nonanchor[:, :, 0::2, :]
     y_nonanchor[:, :, 1::2, 1::2] = nonanchor[:, :, 1::2, :]
     return y_nonanchor

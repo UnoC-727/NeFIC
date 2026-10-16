@@ -5,6 +5,8 @@ import torch.nn as nn
 from einops import rearrange
 from diffusers import AutoencoderKLCogVideoX
 
+from .vae_blending import NeFICVideoAutoencoder
+
 
 class VideoVAE(nn.Module):
     """
@@ -23,7 +25,7 @@ class VideoVAE(nn.Module):
     @classmethod
     def from_pretrained(cls, model_path, dtype=torch.bfloat16):
         """Load VAE from pretrained CogVideoX model."""
-        vae = AutoencoderKLCogVideoX.from_pretrained(
+        vae = NeFICVideoAutoencoder.from_pretrained(
             model_path, subfolder="vae"
         ).to(dtype=dtype)
         vae.eval()
