@@ -76,8 +76,12 @@ def parse_args():
     parser.add_argument("--dtype", type=str, default="bfloat16",
                         choices=["float16", "bfloat16"])
     parser.add_argument("--pad_multiple", type=int, default=64)
-    parser.add_argument("--with_color_fix", action="store_true", default=True)
-    parser.add_argument("--no_color_fix", action="store_true", default=False)
+    color = parser.add_mutually_exclusive_group()
+    color.add_argument("--with_color_fix", action="store_true",
+                       help="Use reference RGB statistics for AdaIN (excluded from BPP)")
+    color.add_argument("--no_color_fix", action="store_false", dest="with_color_fix",
+                       help="Disable reference-based color correction (default)")
+    parser.set_defaults(with_color_fix=False)
     parser.add_argument("--use_entropy_coding", action="store_true", default=False,
                         help="Use actual arithmetic coding (slower, precise bpp)")
     parser.add_argument("--save_intermediate", action="store_true", default=False)
@@ -89,13 +93,12 @@ def main():
     args = parse_args()
     os.makedirs(args.output_dir, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    with_color_fix = args.with_color_fix and not args.no_color_fix
 
     logger.info(f"Device: {device}, dtype: {args.dtype}")
     logger.info(f"Input: {args.input_dir}")
     logger.info(f"Output: {args.output_dir}")
     logger.info(f"Checkpoint: {args.checkpoint_dir}")
-    logger.info(f"Color fix: {with_color_fix}")
+    logger.info(f"Color fix: {args.with_color_fix}")
     logger.info(f"Entropy coding: {args.use_entropy_coding}")
 
     # Load NeFIC codec
@@ -104,7 +107,7 @@ def main():
         checkpoint_dir=args.checkpoint_dir,
         dtype=args.dtype,
         pad_multiple=args.pad_multiple,
-        with_color_fix=with_color_fix,
+        with_color_fix=args.with_color_fix,
         device=device,
     )
 
@@ -174,6 +177,7 @@ def main():
         f.write(f"Input: {args.input_dir}\n")
         f.write(f"Images: {count}\n")
         f.write(f"Time: {elapsed:.1f}s ({elapsed/count:.1f}s/image)\n")
+        f.write(f"Color fix: {args.with_color_fix}\n")
         f.write(f"Entropy coding: {args.use_entropy_coding}\n\n")
         f.write(f"PSNR: {results['psnr']/count:.3f} dB\n")
         f.write(f"MS-SSIM: {results['ms_ssim']/count:.6f}\n")

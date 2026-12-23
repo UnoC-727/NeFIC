@@ -41,7 +41,7 @@ class NeFICCodec(nn.Module):
     """
 
     def __init__(self, anchor_codec, generative_decoder, video_vae, prompt_encoder,
-                 pad_multiple=64, with_color_fix=True):
+                 pad_multiple=64, with_color_fix=False):
         super().__init__()
         self.anchor_codec = anchor_codec
         self.generative_decoder = generative_decoder
@@ -55,7 +55,7 @@ class NeFICCodec(nn.Module):
 
     @classmethod
     def from_pretrained(cls, model_path, checkpoint_dir, dtype="bfloat16",
-                        pad_multiple=64, with_color_fix=True, device="cuda"):
+                        pad_multiple=64, with_color_fix=False, device="cuda"):
         """
         Load all NeFIC components from pretrained checkpoints.
 
@@ -65,7 +65,7 @@ class NeFICCodec(nn.Module):
                            (contains anchor_codec.bin + pytorch_lora_weights.safetensors)
             dtype: computation dtype ("bfloat16" or "float16")
             pad_multiple: pad images to this multiple
-            with_color_fix: apply AdaIN color correction
+            with_color_fix: opt in to reference-based AdaIN color correction (default: False)
             device: target device
 
         Returns:

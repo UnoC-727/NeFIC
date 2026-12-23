@@ -1,14 +1,6 @@
 # ECCV2026-Next-Frame Decoding for Ultra-Low-Bitrate Image Compression with Video Diffusion Priors
 
-<img src="./assets/logo_nefic_true.png"  style="zoom: 33%;" />
-
-Our inference code and checkpoints are released. If you are interested, please also check out our related works: [GLIC (CVPR 2026)](https://github.com/UnoC-727/GLIC), [CMIC (ICLR 2026)](https://github.com/UnoC-727/CMIC).
-
-
-## News
-
-
-
+<a href="./assets/logo_nefic_true.png"><img src="./assets/readme/logo_nefic_true.webp" alt="NeFIC" width="100%"></a>
 
 ## Introduction
 
@@ -16,12 +8,12 @@ This repository presents the official [PyTorch](https://pytorch.org/) implementa
 
 NeFIC achieves ultra-low-bitrate image compression by combining a compact Anchor Codec with a one-step video diffusion generative decoder.
 
-<img src="./assets/pipeline_main.png"  style="zoom: 33%;" />
+<a href="./assets/pipeline_main.png"><img src="./assets/readme/pipeline_main.webp" alt="NeFIC anchor codec and one-step video diffusion decoder" width="100%"></a>
 
 
 ## Performance
 
-<img src="./assets/RD_all.png"  style="zoom: 33%;" />
+<a href="./assets/RD_all.png"><img src="./assets/readme/RD_all.webp" alt="NeFIC rate–distortion results" width="100%"></a>
 
 > **Note:** This open-source release further improves upon the original paper results in DISTS, FID, and KID metrics.
 
@@ -89,7 +81,7 @@ bash run_test.sh /path/to/checkpoint kodak
 ### Testing
 
 ```bash
-# Usage: bash run_test.sh <checkpoint_dir> [dataset] [model_path] [--entropy]
+# Usage: bash run_test.sh <checkpoint_dir> [dataset] [model_path] [--entropy] [--with_color_fix | --no_color_fix]
 
 # STE simulation (default, fast, estimated BPP)
 bash run_test.sh /path/to/checkpoint kodak /path/to/CogVideoX1.5-5B-standard
@@ -145,41 +137,15 @@ For CLIC and DIV2K (>50 images), **FID** and **KID** are additionally computed v
 
 ### Color Correction (Optional)
 
-Following [StableCodec (arXiv:2506.21977)](https://arxiv.org/abs/2506.21977), we provide an optional AdaIN color correction via `--with_color_fix`. This is **disabled by default** as it has negligible impact on our model's output quality. Enable it with `--with_color_fix` if needed for comparison with other methods that use this post-processing step.
+AdaIN color correction is **off by default** in the Python API, test script, and shell wrapper. To opt in for a diagnostic comparison, pass `--with_color_fix` or set `with_color_fix=True` in Python. The optional correction follows [StableCodec](https://arxiv.org/abs/2506.21977) and uses the original image's RGB statistics. These statistics are excluded from the bitstream and reported BPP, even with `--entropy`. Leave correction off for standalone decoding comparisons.
+
+**Reproducibility note.** The previous release (`31d2d82`) enabled color correction by default despite the documented setting. This update changes the inference defaults and records the setting in `results.txt`. The existing benchmark tables have not been regenerated.
 
 
 ## Hardware Requirements
 
 - **GPU:** NVIDIA GPU with ≥ 24GB VRAM (tested on A100 80GB)
 - **Disk:** ~30GB for CogVideoX base model + ~3GB per NeFIC checkpoint
-
-
-## Related Publications
-
-* **Adaptive Learned Image Compression with Graph Neural Networks**
-  
-  *Yunuo Chen*, Bing He, Zezheng Lyu, Hongwei Hu, Qunshan Gu, Yuan Tian, Guo Lu
-  
-  *CVPR 2026* | [📄 Paper](https://arxiv.org/abs/2603.25316) | [💻 Code](https://github.com/UnoC-727/GLIC)
-
-* **Content-Aware Mamba for Learned Image Compression**
-  
-  *Yunuo Chen*, Zezheng Lyu, Bing He, Hongwei Hu, Qi Wang, Yuan Tian, Li Song, Wenjun Zhang, Guo Lu
-  
-  *ICLR 2026* | [📄 Paper](https://openreview.net/forum?id=WwDNiisZQm) | [💻 Code](https://github.com/UnoC-727/CMIC)
-
-* **Knowledge Distillation for Learned Image Compression**
-  
-  *Yunuo Chen*, Zezheng Lyu, Bing He, Ning Cao, Gang Chen, Guo Lu, Wenjun Zhang
-  
-  *ICCV 2025* | [📄 Paper](https://openaccess.thecvf.com/content/ICCV2025/papers/Chen_Knowledge_Distillation_for_Learned_Image_Compression_ICCV_2025_paper.pdf)
-
-* **S2CFormer: Revisiting the RD-Latency Trade-off in Transformer-based Learned Image Compression**
-  
-  *Yunuo Chen*, Qian Li, Bing He, Donghui Feng, Ronghua Wu, Qi Wang, Li Song, Guo Lu, Wenjun Zhang
-  
-  *arXiv, 2025* | [📄 Paper](https://arxiv.org/pdf/2502.00700) | [💻 Unofficial Code](https://github.com/tokkiwa/S2CFormer)
-
 
 ## Contact
 

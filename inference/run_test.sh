@@ -3,7 +3,7 @@
 # NeFIC Inference Script
 #
 # Usage:
-#   bash run_test.sh <checkpoint_dir> [dataset] [model_path] [--entropy]
+#   bash run_test.sh <checkpoint_dir> [dataset] [model_path] [--entropy] [--with_color_fix | --no_color_fix]
 #
 # Examples:
 #   bash run_test.sh /path/to/checkpoint
@@ -15,19 +15,19 @@
 set -e
 export CUDA_VISIBLE_DEVICES=0
 
-# Parse --entropy flag from any position
-USE_ENTROPY=""
+# Pass optional inference flags through without overriding the Python defaults.
+OPTIONS=()
 POSITIONAL=()
 for arg in "$@"; do
-    if [ "$arg" = "--entropy" ]; then
-        USE_ENTROPY="--use_entropy_coding"
-    else
-        POSITIONAL+=("$arg")
-    fi
+    case "$arg" in
+        --entropy) OPTIONS+=("--use_entropy_coding") ;;
+        --with_color_fix|--no_color_fix) OPTIONS+=("$arg") ;;
+        *) POSITIONAL+=("$arg") ;;
+    esac
 done
 
 # Arguments
-CHECKPOINT_DIR=${POSITIONAL[0]:?"Usage: bash run_test.sh <checkpoint_dir> [dataset] [model_path] [--entropy]"}
+CHECKPOINT_DIR=${POSITIONAL[0]:?"Usage: bash run_test.sh <checkpoint_dir> [dataset] [model_path] [--entropy] [--with_color_fix | --no_color_fix]"}
 DATASET=${POSITIONAL[1]:-"kodak"}
 MODEL_PATH=${POSITIONAL[2]:-"/path/to/CogVideoX1.5-5B-standard"}
 
@@ -51,7 +51,7 @@ echo " Model:      $MODEL_PATH"
 echo " Checkpoint: $CHECKPOINT_DIR"
 echo " Input:      $INPUT_DIR"
 echo " Output:     $OUTPUT_DIR"
-echo " Entropy:    ${USE_ENTROPY:-"off (STE simulation)"}"
+echo " Options:    ${OPTIONS[*]:-defaults}"
 echo "============================================"
 
 cd "$(dirname "$0")"
@@ -63,9 +63,8 @@ python test.py \
     --output_dir "$OUTPUT_DIR" \
     --dtype "bfloat16" \
     --pad_multiple 64 \
-    --with_color_fix \
     --save_intermediate \
-    $USE_ENTROPY
+    "${OPTIONS[@]}"
 
 # ---- FID/KID evaluation for clic and div2k (requires >50 images) ----
 if [ "$DATASET" = "clic" ] || [ "$DATASET" = "div2k" ]; then
